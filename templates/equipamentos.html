@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+
+<form method="post" action="{{ url_for('cadastrar_equipamento') }}">
+    <div class="mb-3">
+        <label>Patrimônio</label>
+        <input type="text" name="patrimonio" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>IP</label>
+        <input type="text" name="ip" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>SN Interno</label>
+        <input type="text" name="sn_interno" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label>SN Externo</label>
+        <input type="text" name="sn_externo" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label>Login</label>
+        <input type="text" name="login" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label>Senha</label>
+        <input type="text" name="senha" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-success">Cadastrar Equipamento</button>
+</form>

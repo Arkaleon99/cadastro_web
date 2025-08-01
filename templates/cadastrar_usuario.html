@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}
+{% block title %}Cadastrar Usuário{% endblock %}
+{% block content %}
+<h2>Cadastrar Usuário</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label>Usuário</label>
+        <input type="text" name="usuario" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Senha</label>
+        <input type="password" name="senha" class="form-control" required>
+    </div>
+    <div class="form-check mb-3">
+        <input type="checkbox" name="admin" value="1" class="form-check-input" id="adminCheck">
+        <label for="adminCheck" class="form-check-label">Admin</label>
+    </div>
+    <button type="submit" class="btn btn-success">Cadastrar</button>
+    <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+
+{% block title %}Clientes VoIP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="bi bi-telephone"></i> Clientes VoIP</h2>
+
+    <!-- Filtro e botão adicionar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <form method="get" action="{{ url_for('clientes_voip') }}" class="d-flex flex-wrap gap-2 align-items-center">
+            <select name="filtro_por" class="form-select" style="min-width: 180px;">
+                <option value="nome" {% if filtro_por == 'nome' %}selected{% endif %}>Nome</option>
+                <option value="usuario" {% if filtro_por == 'usuario' %}selected{% endif %}>Usuário</option>
+                <option value="numero" {% if filtro_por == 'numero' %}selected{% endif %}>Número</option>
+                <option value="provedor" {% if filtro_por == 'provedor' %}selected{% endif %}>Provedor</option>
+                <option value="status" {% if filtro_por == 'status' %}selected{% endif %}>Status</option>
+            </select>
+            <input type="text" name="busca" value="{{ busca }}" class="form-control" placeholder="Buscar..." autocomplete="off" style="max-width: 250px;">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Buscar</button>
+        </form>
+
+        {% if admin %}
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalNovoCliente">
+            <i class="bi bi-person-plus"></i> Novo Cliente VoIP
+        </button>
+        {% endif %}
+    </div>
+
+    {% if admin %}
+    <!-- Importação de Excel -->
+    <form action="{{ url_for('importar_clientes_voip') }}" method="post" enctype="multipart/form-data" class="mb-4 bg-light p-3 rounded border">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <label for="arquivo" class="form-label">Importar Excel (.xlsx ou .xls):</label>
+                <input type="file" class="form-control" id="arquivo" name="arquivo" accept=".xlsx,.xls" required>
+            </div>
+            <div class="col-auto mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i> Importar</button>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="bg-primary text-white text-center">
+                <tr>
+                    <th>Nome</th>
+                    <th>Usuário</th>
+                    <th>Senha</th>
+                    <th>Número</th>
+                    <th>Provedor</th>
+                    <th>Status</th>
+                    <th style="width: 150px;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                <tr class="{% if cliente[6] == 'Ativo' %}table-success{% elif cliente[6] == 'Inativo' %}table-danger{% endif %}">
+                    <td>{{ cliente[1] }}</td>
+                    <td>{{ cliente[2] }}</td>
+                    <td>{{ cliente[3] }}</td>
+                    <td>{{ cliente[4] }}</td>
+                    <td>{{ cliente[5] }}</td>
+                    <td>{{ cliente[6] }}</td>
+                    <td class="text-center">
+                        {% if session['logado'] %}
+                        <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#modalEditarCliente{{ cliente[0] }}" title="Editar">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        {% endif %}
+                        {% if admin %}
+                        <form action="{{ url_for('excluir_cliente_voip', id=cliente[0]) }}" method="post" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja excluir este cliente?');">
+                            <button type="submit" class="btn btn-sm btn-danger" title="Excluir">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <!-- Modal Editar Cliente -->
+                <div class="modal fade" id="modalEditarCliente{{ cliente[0] }}" tabindex="-1" aria-labelledby="modalEditarClienteLabel{{ cliente[0] }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <form method="post" action="{{ url_for('editar_cliente_voip', id=cliente[0]) }}">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title" id="modalEditarClienteLabel{{ cliente[0] }}"><i class="bi bi-pencil-square"></i> Editar Cliente VoIP</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nome</label>
+                                        <input type="text" name="nome" class="form-control" value="{{ cliente[1] }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Usuário</label>
+                                        <input type="text" name="usuario" class="form-control" value="{{ cliente[2] }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Senha</label>
+                                        <input type="text" name="senha" class="form-control" value="{{ cliente[3] }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Número</label>
+                                        <input type="text" name="numero" class="form-control" value="{{ cliente[4] }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Provedor</label>
+                                        <input type="text" name="provedor" class="form-control" value="{{ cliente[5] }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+                                        <select name="status" class="form-select">
+                                            <option value="Ativo" {% if cliente[6] == "Ativo" %}selected{% endif %}>Ativo</option>
+                                            <option value="Inativo" {% if cliente[6] == "Inativo" %}selected{% endif %}>Inativo</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle"></i> Salvar</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Novo Cliente -->
+{% if admin %}
+<div class="modal fade" id="modalNovoCliente" tabindex="-1" aria-labelledby="modalNovoClienteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{{ url_for('cadastrar_cliente_voip') }}">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalNovoClienteLabel"><i class="bi bi-person-plus"></i> Novo Cliente VoIP</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome</label>
+                        <input type="text" name="nome" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Usuário</label>
+                        <input type="text" name="usuario" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Senha</label>
+                        <input type="text" name="senha" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Número</label>
+                        <input type="text" name="numero" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Provedor</label>
+                        <input type="text" name="provedor" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="Ativo">Ativo</option>
+                            <option value="Inativo">Inativo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle"></i> Salvar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

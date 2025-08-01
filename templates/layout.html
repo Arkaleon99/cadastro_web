@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Sistema{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Bootstrap + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sidebar-bg: linear-gradient(180deg, #0d6efd 0%, #339af0 100%);
+            --sidebar-hover: rgba(255, 255, 255, 0.15);
+            --active-bg: rgba(255, 255, 255, 0.25);
+            --active-border: #ffffff;
+            --main-bg: #f8f9fa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--main-bg);
+        }
+
+        aside {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 2rem 1rem;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        aside h4 {
+            font-weight: 600;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            transition: 0.2s;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .nav-link:hover {
+            background-color: var(--sidebar-hover);
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            background-color: var(--active-bg);
+            font-weight: bold;
+            border-left: 4px solid var(--active-border);
+        }
+
+        main {
+            margin-left: 260px;
+            padding: 2rem;
+            flex-grow: 1;
+            background-color: var(--main-bg);
+            min-height: 100vh;
+        }
+
+        @media (max-width: 768px) {
+            aside {
+                width: 100%;
+                position: relative;
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                padding: 1rem;
+                box-shadow: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                font-size: 0.95rem;
+                padding: 0.5rem;
+            }
+
+            .nav-link i {
+                margin: 0 6px 0 0;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+
+        .btn-primary, .btn-success, .btn-danger, .btn-warning {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside>
+    <h4><i class="bi bi-cpu-fill me-1"></i> High Speed</h4>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                <i class="bi bi-search"></i> Consulta Equipamentos
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'cadastro' %}active{% endif %}" href="{{ url_for('cadastro') }}">
+                <i class="bi bi-plus-circle"></i> Cadastro Equipamentos
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'clientes_voip' %}active{% endif %}" href="{{ url_for('clientes_voip') }}">
+                <i class="bi bi-people-fill"></i> Clientes VoIP
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                <i class="bi bi-box-arrow-right"></i> Sair
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Conteúdo principal -->
+<main>
+    {% block content %}
+    <a href="{{ url_for('cadastro') }}" class="btn btn-primary mb-4">
+        <i class="bi bi-plus-circle"></i> Cadastro Equipamentos
+    </a>
+    {% endblock %}
+</main>
+
+<!-- Scripts Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
